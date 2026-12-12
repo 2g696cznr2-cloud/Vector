@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111316">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ВЕКТОР"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ВЕКТОР</title>
+<style>
+/* Тёмная система: фокус дня сверху, разделы вкладками. Золото — единственный акцент. */
+:root{--bg:#111316;--panel:#1a1d22;--panel2:#22262d;--line:#30353e;--text:#f3f1ec;--muted:#a3a7af;--gold:#d8b36a;--on-gold:#171717;--green:#61c49a;--red:#e18b82;--field:#111419;--hero1:#24272d;--hero2:#191b20;--tint:#ffffff08;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4f3f0;--panel:#ffffff;--panel2:#ecebe7;--line:#dcdad3;--text:#1d1f23;--muted:#686c74;--gold:#9a7424;--on-gold:#ffffff;--green:#2f8f6b;--red:#b8483e;--field:#faf9f7;--hero1:#ffffff;--hero2:#f0eee9;--tint:#00000008;color-scheme:light}}
+:root[data-theme="light"]{--bg:#f4f3f0;--panel:#ffffff;--panel2:#ecebe7;--line:#dcdad3;--text:#1d1f23;--muted:#686c74;--gold:#9a7424;--on-gold:#ffffff;--green:#2f8f6b;--red:#b8483e;--field:#faf9f7;--hero1:#ffffff;--hero2:#f0eee9;--tint:#00000008;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 var(--font);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 90px}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.app{max-width:980px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.brand{font-weight:850;letter-spacing:.16em;color:var(--gold);font-size:22px}
+.sub,.date{color:var(--muted);font-size:13px}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:4px 10px;margin-top:6px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.sync.ok i{background:var(--green)}.sync.bad i{background:var(--red)}
+.hero{background:linear-gradient(135deg,var(--hero1),var(--hero2));border:1px solid var(--line);border-radius:22px;padding:22px;margin-bottom:16px}
+.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.hero h1{font-size:clamp(25px,5vw,36px);line-height:1.1;margin:8px 0;text-wrap:balance}
+.hero p{color:var(--muted);margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.stat{background:var(--tint);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.stat b{display:block;font-size:23px;font-variant-numeric:tabular-nums}.stat span{font-size:11px;color:var(--muted)}
+.progress{height:7px;background:var(--panel2);border-radius:9px;overflow:hidden;margin-top:13px}
+.progress i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.nav{display:flex;gap:7px;overflow-x:auto;padding:4px 0 15px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+.nav button{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:30px;padding:9px 14px}
+.nav button.active{background:var(--gold);border-color:var(--gold);color:var(--on-gold);font-weight:700}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.grid>*{min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 13px}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}
+.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.task{display:flex;gap:11px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.task:first-of-type{border-top:0}
+.task input[type=checkbox]{accent-color:var(--green);width:18px;height:18px;margin-top:2px}
+.task.done .taskname{text-decoration:line-through;color:var(--muted)}
+.taskname{font-weight:600;overflow-wrap:anywhere}
+.tag{font-size:10px;color:var(--gold);border:1px solid var(--line);padding:3px 7px;border-radius:20px}
+.btn{border:0;border-radius:12px;padding:11px 14px;background:var(--gold);color:var(--on-gold);font-weight:750}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.btn:focus-visible,.nav button:focus-visible,.mic:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.input,textarea,select{width:100%;background:var(--field);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:11px;outline:none}
+.input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+textarea{min-height:84px;resize:vertical}
+.form{display:grid;gap:9px}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.voice{display:flex;align-items:center;gap:12px;background:var(--tint);border:1px solid var(--gold);padding:13px;border-radius:15px;margin-bottom:10px}
+.mic{width:48px;height:48px;flex:none;border-radius:50%;border:0;background:var(--gold);color:var(--on-gold);font-size:20px}
+.mic.listening{background:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px #e18b8233}}
+@media(prefers-reduced-motion:reduce){.mic.listening{animation:none}.progress i{transition:none}}
+.goal{padding:13px;border:1px solid var(--line);border-radius:13px;margin:9px 0}
+.goal h3{margin:0 0 4px;font-size:15px;overflow-wrap:anywhere}
+.goalbar{height:5px;background:var(--panel2);border-radius:8px;margin-top:9px}
+.goalbar i{display:block;height:100%;background:var(--green);border-radius:8px}
+.section{display:none}.section.active{display:block}
+.empty{padding:20px;text-align:center;color:var(--muted)}
+.toast{position:fixed;bottom:max(20px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:11px 16px;border-radius:12px;z-index:20;max-width:90vw}
+.pill{font-size:11px;border:1px solid var(--line);padding:4px 8px;border-radius:20px;color:var(--muted)}
+.foot{color:var(--muted);font-size:11px;text-align:center;margin-top:20px}
+.notice{border:1px solid var(--red);border-radius:12px;padding:11px 13px;margin-bottom:14px;font-size:13px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:20px}.hero{padding:19px}.formrow{grid-template-columns:1fr}}
+html{background:var(--bg)}body{padding-top:max(20px,env(safe-area-inset-top,0px))}</style></head><body><main class="app">
+<header class="top"><div><div class="brand">ВЕКТОР</div><div class="sub">Твоя жизнь. Твои цели.</div><div class="sync" id="sync"><i></i><span id="syncText">Подключаюсь…</span></div></div><div class="date" id="todayLabel"></div></header>
+<div class="notice" id="notice" hidden></div>
+<section class="hero"><div class="eyebrow">Твой фокус сегодня</div><h1>Двигайся к главному.</h1><p>Не нужно сделать всё. Нужно сделать важное.</p><div class="stats"><div class="stat"><b id="doneCount">0/0</b><span>Задач выполнено</span></div><div class="stat"><b id="percent">0%</b><span>Прогресс дня</span></div><div class="stat"><b id="goalCount">0</b><span>Активных целей</span></div></div><div class="progress"><i id="progressBar"></i></div></section>
+<nav class="nav"><button class="active" data-tab="home">Сегодня</button><button data-tab="tasks">Задачи</button><button data-tab="goals">Цели</button><button data-tab="voice">Голос / заметки</button><button data-tab="review">Итоги дня</button></nav>
+
+<section id="home" class="section active"><div class="grid"><div>
+<div class="card"><div class="row between"><h2>Три главных дела</h2><span class="tag">ФОКУС</span></div><div id="topTasks"></div></div>
+<div class="card"><div class="row between"><h2>Все задачи на сегодня</h2><button class="btn ghost" data-go="tasks">Все задачи →</button></div><div id="todayTasks"></div></div></div>
+<div><div class="card"><h2>Быстро добавить</h2><div class="form"><input class="input" id="quickTask" placeholder="Что нужно сделать?"><div class="formrow"><select id="quickCategory"></select><select id="quickPriority"><option value="high">Важно</option><option value="normal" selected>Обычно</option><option value="low">Можно позже</option></select></div><button class="btn" id="quickBtn">＋ Добавить задачу</button></div></div>
+<div class="card"><h2>Твоя большая цель</h2><div class="muted" id="mainGoalText"></div><button class="btn ghost" style="margin-top:12px" data-go="goals">Управлять целями</button></div><div class="card"><h2>Резервная копия</h2><p class="small" style="margin:0 0 10px">Данные живут только на этом устройстве. Сохрани копию файлом, чтобы перенести их на другой телефон или не потерять.</p><div class="row" style="flex-wrap:wrap"><button class="btn ghost" id="exportBtn">Скачать копию</button><label class="btn ghost" for="importFile" style="display:inline-block">Загрузить копию</label><input type="file" id="importFile" accept="application/json,.json" hidden></div></div></div></div></section>
+
+<section id="tasks" class="section"><div class="grid"><div class="card"><div class="row between"><h2>Список задач</h2><span class="pill" id="taskTotal">0 задач</span></div><div id="allTasks"></div></div>
+<div class="card"><h2>Новая задача</h2><div class="form"><input class="input" id="taskTitle" placeholder="Название задачи"><div class="formrow"><select id="taskCategory"></select><select id="taskPriority"><option value="high">Высокий приоритет</option><option value="normal" selected>Обычный</option><option value="low">Низкий</option></select></div><div class="formrow"><input class="input" id="taskDate" type="date"><select id="taskGoal"></select></div><button class="btn" id="taskBtn">Создать задачу</button></div></div></div></section>
+
+<section id="goals" class="section"><div class="grid"><div class="card"><div class="row between"><h2>Мои цели</h2><span class="pill">Движение вперёд</span></div><div id="goalList"></div></div>
+<div class="card"><h2>Добавить цель</h2><div class="form"><input class="input" id="goalTitle" placeholder="Например: стабильный онлайн-доход"><textarea id="goalDesc" placeholder="Зачем мне эта цель и какой результат хочу получить?"></textarea><div class="formrow"><select id="goalCategory"></select><input class="input" id="goalDate" type="date"></div><button class="btn" id="goalBtn">＋ Создать цель</button></div></div></div></section>
+
+<section id="voice" class="section"><div class="grid"><div class="card"><h2>Голосовой ввод</h2><p class="muted">Наговори мысли обычным языком. Текст можно сохранить как заметку или разбить на задачи.</p>
+<div class="voice" id="voiceBox"><button class="mic" id="micBtn" aria-label="Микрофон">🎙</button><div><b id="voiceStatus">Нажми, чтобы говорить</b><div class="small" id="voiceHint">Нужен доступ к микрофону.</div></div></div>
+<textarea id="voiceText" placeholder="Здесь появится распознанная речь. Можно также вставить текст вручную..."></textarea>
+<div class="formrow" style="margin-top:9px"><select id="voiceCategory"></select><select id="voiceMode"><option value="tasks">Разобрать на задачи</option><option value="note">Сохранить как заметку</option></select></div>
+<button class="btn" style="width:100%;margin-top:9px" id="voiceBtn">Обработать запись</button></div>
+<div class="card"><h2>Быстрые заметки</h2><div id="notesList"></div></div></div></section>
+
+<section id="review" class="section"><div class="grid"><div class="card"><h2>Вечерний разбор</h2><p class="muted">Коротко ответь на вопросы. Это поможет не переносить хаос на завтра.</p><div class="form"><label class="small" for="reviewDone">Что сегодня получилось?</label><textarea id="reviewDone" placeholder="Главные результаты дня..."></textarea><label class="small" for="reviewMissed">Что не получилось и почему?</label><textarea id="reviewMissed" placeholder="Без самокритики — только факты..."></textarea><label class="small" for="reviewTomorrow">Что важно сделать завтра?</label><textarea id="reviewTomorrow" placeholder="Самое важное на завтра..."></textarea><button class="btn" id="reviewBtn">Сохранить итоги дня</button></div></div>
+<div class="card"><h2>Сводка сегодня</h2><div id="reviewSummary" class="muted"></div><div class="small" style="margin-top:14px">Правило ВЕКТОРА: невыполненное — не провал. Это информация для следующего планирования.</div></div></div></section>
+<div class="foot" id="foot"></div>
+</main>
+<div class="toast" id="toast" hidden></div><script>
+const CATS=['Бизнес','Финансы','Личное','Здоровье','Блог','Путешествия'];
+const LS='vector_mvp_v2';
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let items=new Map();   // id -> документ {id, kind, ...}
+let col=null;          // облачная коллекция человека (null = только это устройство)
+let toastT=null;
+
+function toast(s){const t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2300)}
+function setSync(kind,text){$('sync').className='sync '+kind;$('syncText').textContent=text}
+function notice(text){const n=$('notice');n.textContent=text||'';n.hidden=!text}
+
+/* ---------- хранение ---------- */
+function lsLoad(){try{const a=JSON.parse(localStorage.getItem(LS)||'[]');a.forEach(d=>items.set(d.id,d))}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify([...items.values()]))}catch(e){}}
+function put(doc){
+  items.set(doc.id,doc);render();
+  if(col){col.doc(doc.id).set(doc).catch(onWriteError)}else lsSave();
+}
+function drop(id){
+  items.delete(id);render();
+  if(col){col.doc(id).delete().catch(onWriteError)}else lsSave();
+}
+function onWriteError(e){
+  setSync('bad','Не сохранено');
+  notice('Не удалось сохранить в облако. Чтобы данные сохранялись, попроси владельца дать тебе доступ «Участник» (Contributor) в меню «Поделиться».');
+}
+const list=k=>[...items.values()].filter(d=>d.kind===k);
+
+/* ---------- действия ---------- */
+function mkTask(title,category,priority,date,goal){return{id:'t_'+uid(),kind:'task',title,category,priority,date:date||today(),goal:goal||'',done:false,created:Date.now()}}
+function addTask(){const title=$('taskTitle').value.trim();if(!title)return toast('Напиши название задачи');
+  put(mkTask(title,$('taskCategory').value,$('taskPriority').value,$('taskDate').value,$('taskGoal').value));$('taskTitle').value='';toast('Задача добавлена')}
+function quickAdd(){const title=$('quickTask').value.trim();if(!title)return toast('Напиши задачу');
+  put(mkTask(title,$('quickCategory').value,$('quickPriority').value,today(),''));$('quickTask').value='';toast('Добавлено в план на сегодня')}
+function toggleTask(id){const t=items.get(id);if(t)put({...t,done:!t.done})}
+function deleteTask(id){drop(id);toast('Задача удалена')}
+function addGoal(){const title=$('goalTitle').value.trim();if(!title)return toast('Укажи название цели');
+  put({id:'g_'+uid(),kind:'goal',title,desc:$('goalDesc').value,category:$('goalCategory').value,date:$('goalDate').value,created:Date.now()});
+  $('goalTitle').value='';$('goalDesc').value='';toast('Цель создана')}
+function deleteGoal(id){drop(id);list('task').filter(t=>t.goal===id).forEach(t=>put({...t,goal:''}))}
+function processVoice(){
+  const text=$('voiceText').value.trim();if(!text)return toast('Сначала добавь голосовую или текстовую запись');
+  if($('voiceMode').value==='note'){put({id:'n_'+uid(),kind:'note',text,category:$('voiceCategory').value,created:Date.now()});$('voiceText').value='';toast('Заметка сохранена');return}
+  let pieces=text.split(/\n+|(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
+  if(pieces.length===1)pieces=text.split(/,|;|\s+и\s+/i).map(x=>x.trim()).filter(x=>x.length>3);
+  pieces.forEach(p=>put(mkTask(p.replace(/^[\s,.-]+|[.!?]+$/g,''),$('voiceCategory').value,'normal',today(),'')));
+  $('voiceText').value='';toast('Добавлено задач: '+pieces.length)}
+function saveReview(){
+  put({id:'r_'+today(),kind:'review',date:today(),done:$('reviewDone').value,missed:$('reviewMissed').value,tomorrow:$('reviewTomorrow').value,created:Date.now()});
+  toast('Итоги дня сохранены')}
+
+/* ---------- отрисовка ---------- */
+function taskHtml(t){
+  const pr=t.priority==='high'?'Приоритет высокий':t.priority==='low'?'Можно позже':'Обычный приоритет';
+  return `<div class="task ${t.done?'done':''}"><input type="checkbox" data-toggle="${esc(t.id)}" ${t.done?'checked':''} aria-label="Выполнено"><div style="flex:1;min-width:0"><div class="taskname">${esc(t.title)}</div><div class="row" style="flex-wrap:wrap;margin-top:5px"><span class="tag">${esc(t.category)}</span><span class="small">${t.date===today()?'Сегодня':esc(t.date||'Без даты')}</span><span class="small">${pr}</span></div></div><button class="btn ghost" style="padding:5px 9px" data-deltask="${esc(t.id)}" aria-label="Удалить задачу">×</button></div>`}
+function setHtml(el,html){if(el.innerHTML!==html)el.innerHTML=html}
+function render(){
+  const tasks=list('task'),goals=list('goal').sort((a,b)=>b.created-a.created),notes=list('note').sort((a,b)=>b.created-a.created);
+  const todays=tasks.filter(t=>t.date===today()),done=todays.filter(t=>t.done).length,pct=todays.length?Math.round(done/todays.length*100):0;
+  $('todayLabel').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'});
+  $('doneCount').textContent=done+'/'+todays.length;$('percent').textContent=pct+'%';$('goalCount').textContent=goals.length;$('progressBar').style.width=pct+'%';
+  const byNew=(a,b)=>b.created-a.created;
+  const w=t=>t.priority==='high'?0:1;
+  setHtml($('topTasks'),todays.filter(t=>!t.done).sort((a,b)=>w(a)-w(b)||byNew(a,b)).slice(0,3).map(taskHtml).join('')||'<div class="empty">На сегодня пока нет главных задач. Добавь первую.</div>');
+  setHtml($('todayTasks'),todays.sort(byNew).map(taskHtml).join('')||'<div class="empty">Список на сегодня пуст.</div>');
+  setHtml($('allTasks'),tasks.sort((a,b)=>(a.date||'').localeCompare(b.date||'')||byNew(a,b)).map(taskHtml).join('')||'<div class="empty">Пока нет задач.</div>');
+  $('taskTotal').textContent=tasks.length+' задач';
+  setHtml($('goalList'),goals.map(g=>{const l=tasks.filter(t=>t.goal===g.id),gd=l.filter(t=>t.done).length,p=l.length?Math.round(gd/l.length*100):0;
+    return `<div class="goal"><div class="row between"><h3>${esc(g.title)}</h3><button class="btn ghost" style="padding:4px 9px" data-delgoal="${esc(g.id)}" aria-label="Удалить цель">×</button></div><div class="small">${esc(g.category)} ${g.date?'· срок '+esc(g.date):''}</div>${g.desc?`<p class="muted" style="font-size:13px">${esc(g.desc)}</p>`:''}<div class="row between small"><span>${gd}/${l.length} связанных задач выполнено</span><span>${p}%</span></div><div class="goalbar"><i style="width:${p}%"></i></div></div>`}).join('')||'<div class="empty">Создай первую большую цель.</div>');
+  $('mainGoalText').textContent=goals.length?goals[goals.length-1].title:'Добавь первую цель в разделе «Цели».';
+  const sel=$('taskGoal'),cur=sel.value;
+  const opts='<option value="">Без привязки к цели</option>'+goals.map(g=>`<option value="${esc(g.id)}">${esc(g.title)}</option>`).join('');
+  if(sel.innerHTML!==opts){sel.innerHTML=opts;sel.value=cur}
+  setHtml($('notesList'),notes.slice(0,12).map(n=>`<div class="goal"><div class="row between"><div class="small">${new Date(n.created).toLocaleString('ru-RU')} · ${esc(n.category)}</div><button class="btn ghost" style="padding:2px 8px" data-delnote="${esc(n.id)}" aria-label="Удалить заметку">×</button></div><div style="overflow-wrap:anywhere">${esc(n.text)}</div></div>`).join('')||'<div class="empty">Сохранённых заметок пока нет.</div>');
+  $('reviewSummary').innerHTML=`Сегодня: <b>${done} из ${todays.length}</b> задач выполнено (${pct}%).<br><br>Осталось: <b>${todays.length-done}</b>.`;
+}
+
+/* ---------- голос ---------- */
+let recognition=null,listening=false;
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+function kbDictation(msg){$('voiceText').focus();toast(msg||'Нажми значок микрофона на клавиатуре и говори')}
+function toggleVoice(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR||(IOS&&STANDALONE)){kbDictation();return}
+  if(listening){recognition.stop();return}
+  recognition=new SR();recognition.lang='ru-RU';recognition.interimResults=true;recognition.continuous=!IOS;
+  const base=$('voiceText').value?$('voiceText').value.trim()+' ':'';
+  recognition.onstart=()=>{listening=true;$('micBtn').classList.add('listening');$('voiceStatus').textContent='Слушаю… нажми ещё раз, чтобы остановить'};
+  recognition.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+(e.results[i].isFinal?'. ':' ');$('voiceText').value=base+t};
+  recognition.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed')kbDictation('Нет доступа к микрофону. Разреши его в настройках или диктуй кнопкой на клавиатуре.');
+    else if(e.error!=='no-speech'&&e.error!=='aborted')kbDictation('Распознавание не сработало. Диктуй кнопкой микрофона на клавиатуре.');
+  };
+  recognition.onend=()=>{listening=false;$('micBtn').classList.remove('listening');$('voiceStatus').textContent='Запись завершена'};
+  try{recognition.start()}catch(e){kbDictation()}
+}
+if(IOS&&STANDALONE){$('voiceHint').textContent='На айфоне диктуй кнопкой микрофона на клавиатуре.';$('voiceStatus').textContent='Нажми, чтобы начать диктовать'}
+
+/* ---------- навигация и события ---------- */
+function showTab(t){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===t));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));window.scrollTo({top:0})}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g)return showTab(g.dataset.go);
+  const d=e.target.closest('[data-deltask]');if(d)return deleteTask(d.dataset.deltask);
+  const dg=e.target.closest('[data-delgoal]');if(dg)return deleteGoal(dg.dataset.delgoal);
+  const dn=e.target.closest('[data-delnote]');if(dn)return drop(dn.dataset.delnote);
+});
+document.addEventListener('change',e=>{const t=e.target.closest('[data-toggle]');if(t)toggleTask(t.dataset.toggle)});
+$('quickBtn').onclick=quickAdd;$('taskBtn').onclick=addTask;$('goalBtn').onclick=addGoal;$('voiceBtn').onclick=processVoice;$('reviewBtn').onclick=saveReview;$('micBtn').onclick=toggleVoice;
+$('quickTask').addEventListener('keydown',e=>{if(e.key==='Enter')quickAdd()});
+$('taskTitle').addEventListener('keydown',e=>{if(e.key==='Enter')addTask()});
+$('goalTitle').addEventListener('keydown',e=>{if(e.key==='Enter')addGoal()});
+['quickCategory','taskCategory','goalCategory','voiceCategory'].forEach(id=>$(id).innerHTML=CATS.map(c=>`<option>${c}</option>`).join(''));
+if(!(window.SpeechRecognition||window.webkitSpeechRecognition))$('voiceHint').textContent='В этом браузере нет распознавания речи, используй диктовку клавиатуры.';
+
+/* ---------- запуск ---------- */
+function exportData(){
+  const blob=new Blob([JSON.stringify({app:'vector',v:1,items:[...items.values()]},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vector-backup-'+today()+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Копия сохранена');
+}
+function importData(file){
+  if(!file)return;const r=new FileReader();
+  r.onload=()=>{try{const j=JSON.parse(r.result);if(!j||!Array.isArray(j.items))throw 0;
+    let n=0;j.items.forEach(d=>{if(d&&d.id&&d.kind&&!items.has(d.id)){items.set(d.id,d);n++}});lsSave();render();toast('Добавлено записей: '+n)}
+    catch(e){toast('Это не файл копии ВЕКТОРА')}};
+  r.readAsText(file);
+}
+$('exportBtn').onclick=exportData;
+$('importFile').addEventListener('change',e=>{importData(e.target.files[0]);e.target.value=''});
+lsLoad();render();
+setSync('ok','Сохранено на этом устройстве');
+$('foot').textContent='ВЕКТОР · Данные хранятся только на этом устройстве. Делай резервную копию на главной странице.';
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script></body></html>
